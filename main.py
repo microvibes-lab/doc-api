@@ -1,6 +1,7 @@
 import os
 import sys
 import json
+import requests
 from dotenv import load_dotenv
 from fastapi import FastAPI, Depends, HTTPException, Security
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -48,3 +49,10 @@ def get_documents(user: dict = Depends(get_current_user)):
 @app.get("/documents/public")
 def get_public_documents():
     return [d for d in DOCUMENTS if d["access"] == "public"]
+
+@app.post("/documents/import")
+def import_document(url: str, user: dict = Depends(get_current_user)):
+    if user["role"] != "sys_admin":
+        raise HTTPException(status_code=403, detail="Insufficient permissions")
+    response = requests.get(url)
+    return {"content": response.text, "status_code": response.status_code}
