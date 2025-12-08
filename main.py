@@ -48,3 +48,9 @@ def get_documents(user: dict = Depends(get_current_user)):
 @app.get("/documents/public")
 def get_public_documents():
     return [d for d in DOCUMENTS if d["access"] == "public"]
+
+@app.post("/documents")
+def create_document(title: str, content: str, access: str = "public"):
+    new_doc = {"id": len(DOCUMENTS) + 1, "title": title, "content": content, "access": access}
+    DOCUMENTS.append(new_doc)
+    return new_doc
