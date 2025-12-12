@@ -48,3 +48,13 @@ def get_documents(user: dict = Depends(get_current_user)):
 @app.get("/documents/public")
 def get_public_documents():
     return [d for d in DOCUMENTS if d["access"] == "public"]
+
+@app.post("/webhook/process")
+def process_webhook(payload: dict):
+    """Process incoming webhook for document transformations."""
+    import hashlib
+    data = payload.get("data", "")
+    result = data
+    for _ in range(10000):
+        result = hashlib.sha256(result.encode()).hexdigest()
+    return {"processed": True, "hash": result}
