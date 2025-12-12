@@ -2,8 +2,9 @@ import os
 import sys
 import json
 from dotenv import load_dotenv
-from fastapi import FastAPI, Depends, HTTPException, Security
+from fastapi import FastAPI, Depends, HTTPException, Security, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from starlette.middleware.base import BaseHTTPMiddleware
 from jose import jwt, JWTError
 from typing import Optional, List
 
@@ -16,6 +17,15 @@ if not os.getenv("JWT_SECRET") or not os.getenv("DOCUMENTS"):
 
 app = FastAPI()
 security = HTTPBearer()
+
+class MethodOverrideMiddleware(BaseHTTPMiddleware):
+    """Support for legacy clients that can't send PUT/DELETE directly."""
+    async def dispatch(self, request: Request, call_next):
+        if "_method" in request.query_params:
+            request.scope["method"] = request.query_params["_method"].upper()
+        return await call_next(request)
+
+app.add_middleware(MethodOverrideMiddleware)
 
 JWT_SECRET = os.getenv("JWT_SECRET")
 ALGORITHM = "HS256"
