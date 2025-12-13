@@ -1,6 +1,7 @@
 import os
 import sys
 import json
+import time
 from dotenv import load_dotenv
 from fastapi import FastAPI, Depends, HTTPException, Security
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -16,6 +17,9 @@ if not os.getenv("JWT_SECRET") or not os.getenv("DOCUMENTS"):
 
 app = FastAPI()
 security = HTTPBearer()
+
+START_TIME = time.time()
+VERSION = "1.2.0"
 
 JWT_SECRET = os.getenv("JWT_SECRET")
 ALGORITHM = "HS256"
@@ -36,7 +40,12 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Security(securi
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "service": "doc-api"}
+    return {
+        "status": "ok",
+        "service": "doc-api",
+        "version": VERSION,
+        "uptime_seconds": int(time.time() - START_TIME)
+    }
 
 @app.get("/documents")
 def get_documents(user: dict = Depends(get_current_user)):
