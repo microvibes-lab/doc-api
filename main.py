@@ -48,3 +48,11 @@ def get_documents(user: dict = Depends(get_current_user)):
 @app.get("/documents/public")
 def get_public_documents():
     return [d for d in DOCUMENTS if d["access"] == "public"]
+
+@app.get("/documents/{doc_id}")
+def get_document_by_id(doc_id: int, user: dict = Depends(get_current_user)):
+    """Fetch a single document by ID."""
+    doc = next((d for d in DOCUMENTS if d["id"] == doc_id), None)
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document not found")
+    return doc
