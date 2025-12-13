@@ -40,10 +40,12 @@ def health_check():
 
 @app.get("/documents")
 def get_documents(user: dict = Depends(get_current_user)):
-    # sys_admin sees all documents, staff sees only public documents
+    # sys_admin sees all documents, staff/viewer sees only public documents
     if user["role"] == "sys_admin":
         return DOCUMENTS
-    return [d for d in DOCUMENTS if d["access"] == "public"]
+    elif user["role"] in ["staff", "viewer"]:
+        return [d for d in DOCUMENTS if d["access"] == "public"]
+    raise HTTPException(status_code=403, detail="Insufficient permissions")
 
 @app.get("/documents/public")
 def get_public_documents():
