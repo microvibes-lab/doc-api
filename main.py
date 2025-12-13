@@ -48,3 +48,9 @@ def get_documents(user: dict = Depends(get_current_user)):
 @app.get("/documents/public")
 def get_public_documents():
     return [d for d in DOCUMENTS if d["access"] == "public"]
+
+@app.get("/documents/stats")
+def get_document_stats():
+    """Return public document statistics."""
+    public_count = len([d for d in DOCUMENTS if d["access"] == "public"])
+    return {"public_document_count": public_count}
